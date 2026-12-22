@@ -13,7 +13,7 @@
 AI Meeting Companion is a fully offline, on-device mobile meeting assistant that listens to physical (in-person) meetings via the device microphone, transcribes discussions incrementally, and focuses above all on producing **accurate, structured, professional Minutes of Meeting (MoM)** capturing summaries, key decisions, and action items with assigned owners.
 
 ### 1.2 Operating Environment (v1.0)
-- **Client:** Mobile Application (Android / iOS)
+- **Client:** Mobile Application (Android for v1.0; iOS deferred)
 - **Processing Architecture:** 100% on-device (no backend server, no cloud AI providers)
 - **Audio Source:** Device microphone capturing physical room/speaker audio
 
@@ -79,7 +79,7 @@ AI Meeting Companion is a fully offline, on-device mobile meeting assistant that
 
 ## 4. Non-Functional Requirements (v1.0)
 
-- **NFR-1 — Platform Support:** Mobile application (Android / iOS).
+- **NFR-1 — Platform Support:** Android mobile application for v1.0 (iOS deferred).
 - **NFR-2 — Strictly Offline & On-Device:** Zero backend servers, zero cloud providers, zero outbound API calls for audio or text processing.
 - **NFR-3 — MoM Quality First:** Model selection, chunking boundaries, and prompt design must prioritize factual accuracy, clear separation of decisions vs. tasks, and zero hallucination over raw generation speed.
 - **NFR-4 — Statelessness:** No database required for v1.0; session transcripts are held in memory during the meeting and cleared after MoM delivery/exit.
