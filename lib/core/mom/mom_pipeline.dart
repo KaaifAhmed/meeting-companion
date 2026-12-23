@@ -37,9 +37,16 @@ class MomPipeline {
 
   /// Generates a structured [MomReport] from [utterances].
   ///
+  /// When [targetChunkCount] is provided, the transcript is split evenly into
+  /// that many utterance-aligned chunks instead of using the default character
+  /// cutoff.
+  ///
   /// The caller is responsible for calling `llmAdapter.loadModel(...)` before
   /// invoking this method and `llmAdapter.unloadModel()` after the session ends.
-  Future<MomPipelineResult> generateMom(List<Utterance> utterances) async {
+  Future<MomPipelineResult> generateMom(
+    List<Utterance> utterances, {
+    int? targetChunkCount,
+  }) async {
     if (utterances.isEmpty) {
       return MomPipelineResult(
         report: MomReport.empty(),
@@ -48,7 +55,9 @@ class MomPipeline {
       );
     }
 
-    final chunks = chunker.chunk(utterances);
+    final chunks = (targetChunkCount != null && targetChunkCount > 0)
+        ? chunker.chunkInto(utterances, targetChunkCount)
+        : chunker.chunk(utterances);
     final chunkReports = <MomReport>[];
     final warnings = <String>[];
     var allValid = true;

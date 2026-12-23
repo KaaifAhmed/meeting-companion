@@ -42,4 +42,25 @@ class TranscriptChunker {
 
     return chunks;
   }
+
+  /// Splits [utterances] into [chunkCount] balanced, utterance-aligned chunks
+  /// (clamped to `[1, utterances.length]`).
+  List<List<Utterance>> chunkInto(List<Utterance> utterances, int chunkCount) {
+    if (utterances.isEmpty) return const [];
+    final clamped = chunkCount.clamp(1, utterances.length);
+    if (clamped == 1) return [utterances];
+
+    final chunks = <List<Utterance>>[];
+    final baseSize = utterances.length ~/ clamped;
+    final remainder = utterances.length % clamped;
+    var start = 0;
+
+    for (var i = 0; i < clamped; i++) {
+      final size = baseSize + (i < remainder ? 1 : 0);
+      chunks.add(utterances.sublist(start, start + size));
+      start += size;
+    }
+
+    return chunks;
+  }
 }
