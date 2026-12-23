@@ -1,6 +1,8 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <!-- Used only for the optional one-time on-device model download. -->
     <uses-permission android:name="android.permission.INTERNET" />
+    <!-- Required for Stage 1 on-device microphone capture. -->
+    <uses-permission android:name="android.permission.RECORD_AUDIO" />
 
     <application
         android:label="meeting_companion"

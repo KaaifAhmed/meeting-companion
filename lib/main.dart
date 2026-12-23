@@ -4,6 +4,7 @@ import 'core/llm/method_channel_llm_adapter.dart';
 import 'core/llm/model_download_service.dart';
 import 'core/models/utterance.dart';
 import 'core/mom/mom_pipeline.dart';
+import 'phase2_stt_screen.dart';
 import 'test-utterance.dart' as fixtures;
 
 void main() {
@@ -16,12 +17,12 @@ class MeetingCompanionApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      title: 'AI Meeting Companion — Phase 1',
+      title: 'AI Meeting Companion — Phase 2',
       theme: ThemeData(
         colorScheme: ColorScheme.fromSeed(seedColor: Colors.indigo),
         useMaterial3: true,
       ),
-      home: const Phase1HarnessScreen(),
+      home: const Phase2SttScreen(),
     );
   }
 }
@@ -52,6 +53,11 @@ class _Phase1HarnessScreenState extends State<Phase1HarnessScreen> {
   bool _isBusy = false;
   String _status = 'Checking local model...';
   String _output = '';
+
+  String _selectedFixture = 'Under Cutoff';
+  int? _selectedChunkCount; // null = Auto (default cutoff)
+
+  static const List<int?> _chunkOptions = [null, 1, 2, 3, 4, 5, 6, 8];
 
   late final List<Utterance> _underCutoff = fixtures.kUnderCutoffTranscript
       .map((u) => Utterance(speaker: u.speaker, text: u.text))
@@ -164,24 +170,33 @@ class _Phase1HarnessScreenState extends State<Phase1HarnessScreen> {
     }
   }
 
-  Future<void> _runFixture(String label, List<Utterance> transcript) async {
+  Future<void> _runSelectedFixture() async {
     if (!_adapter.isLoaded) {
       setState(() => _status = 'Load the model first.');
       return;
     }
+    final label = _selectedFixture;
+    final transcript =
+        label == 'Under Cutoff' ? _underCutoff : _overCutoff;
+    final chunkLabel =
+        _selectedChunkCount == null ? 'Auto' : '$_selectedChunkCount';
+
     setState(() {
       _isBusy = true;
-      _status = 'Running "$label" fixture...';
+      _status = 'Running "$label" ($chunkLabel chunks)...';
       _output = '';
     });
     final sw = Stopwatch()..start();
     try {
-      final result = await _pipeline.generateMom(transcript);
+      final result = await _pipeline.generateMom(
+        transcript,
+        targetChunkCount: _selectedChunkCount,
+      );
       sw.stop();
       if (!mounted) return;
       final header = [
         'Fixture: $label',
-        'Chunks: ${result.chunkCount}',
+        'Chunks: ${result.chunkCount} (selected: $chunkLabel)',
         'Valid JSON: ${result.allChunksValidJson}',
         'Elapsed: ${sw.elapsedMilliseconds} ms',
         if (result.warnings.isNotEmpty) 'Warnings: ${result.warnings.join('; ')}',
@@ -303,6 +318,54 @@ class _Phase1HarnessScreenState extends State<Phase1HarnessScreen> {
             style: Theme.of(context).textTheme.bodySmall,
           ),
         const SizedBox(height: 12),
+        Row(
+          children: [
+            Expanded(
+              child: DropdownButtonFormField<String>(
+                initialValue: _selectedFixture,
+                decoration: const InputDecoration(
+                  labelText: 'Fixture',
+                  border: OutlineInputBorder(),
+                  isDense: true,
+                ),
+                items: const [
+                  DropdownMenuItem(value: 'Under Cutoff', child: Text('Under Cutoff')),
+                  DropdownMenuItem(value: 'Over Cutoff', child: Text('Over Cutoff')),
+                ],
+                onChanged: _isBusy
+                    ? null
+                    : (value) {
+                        if (value != null) {
+                          setState(() => _selectedFixture = value);
+                        }
+                      },
+              ),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: DropdownButtonFormField<int?>(
+                initialValue: _selectedChunkCount,
+                decoration: const InputDecoration(
+                  labelText: 'Chunks',
+                  border: OutlineInputBorder(),
+                  isDense: true,
+                ),
+                items: _chunkOptions
+                    .map(
+                      (count) => DropdownMenuItem<int?>(
+                        value: count,
+                        child: Text(count == null ? 'Auto' : '$count'),
+                      ),
+                    )
+                    .toList(growable: false),
+                onChanged: _isBusy
+                    ? null
+                    : (value) => setState(() => _selectedChunkCount = value),
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 12),
         Wrap(
           spacing: 8,
           runSpacing: 8,
@@ -312,16 +375,8 @@ class _Phase1HarnessScreenState extends State<Phase1HarnessScreen> {
               child: const Text('Load Model'),
             ),
             ElevatedButton(
-              onPressed: _isBusy || !_adapter.isLoaded
-                  ? null
-                  : () => _runFixture('Under Cutoff', _underCutoff),
-              child: const Text('Run Under Cutoff'),
-            ),
-            ElevatedButton(
-              onPressed: _isBusy || !_adapter.isLoaded
-                  ? null
-                  : () => _runFixture('Over Cutoff', _overCutoff),
-              child: const Text('Run Over Cutoff'),
+              onPressed: _isBusy || !_adapter.isLoaded ? null : _runSelectedFixture,
+              child: const Text('Run Benchmark'),
             ),
             OutlinedButton(
               onPressed: _isBusy || !_adapter.isLoaded ? null : _unloadModel,
