@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:flutter/services.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:record/record.dart';
 
@@ -53,6 +54,30 @@ class RealAudioRecorderService implements AudioRecorderService {
   Future<void> dispose() async {
     await _recorder.dispose();
   }
+}
+
+class FixtureAudioRecorderService implements AudioRecorderService {
+  final String assetPath;
+
+  FixtureAudioRecorderService({
+    this.assetPath = 'test/fixtures/undercut.wav',
+  });
+
+  @override
+  Future<void> startRecording() async {}
+
+  @override
+  Future<File> stopRecording() async {
+    final bytes = await rootBundle.load(assetPath);
+    final dir = await getTemporaryDirectory();
+    final fileName = assetPath.split('/').last;
+    final file = File('${dir.path}/$fileName');
+    await file.writeAsBytes(bytes.buffer.asUint8List());
+    return file;
+  }
+
+  @override
+  Future<void> dispose() async {}
 }
 
 class MockAudioRecorderService implements AudioRecorderService {

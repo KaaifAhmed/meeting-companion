@@ -6,7 +6,7 @@ import 'package:meeting_companion/services/llm_service.dart';
 import 'package:meeting_companion/services/stt_service.dart';
 
 void main() {
-  testWidgets('Full mock flow reaches COMPLETED and shows Markdown MoM',
+  testWidgets('Full mock flow reaches COMPLETED and shows structured MoM cards',
       (tester) async {
     await tester.pumpWidget(
       MaterialApp(
@@ -18,25 +18,27 @@ void main() {
       ),
     );
 
-    expect(find.text('Record'), findsOneWidget);
+    expect(find.text('Start Recording'), findsOneWidget);
 
-    await tester.tap(find.text('Record'));
+    await tester.tap(find.text('Start Recording'));
     await tester.pump();
-    expect(find.text('RECORDING'), findsOneWidget);
-    expect(find.text('Stop'), findsOneWidget);
+    expect(find.text('Stop & Generate'), findsOneWidget);
+    expect(find.text('00:00:00'), findsOneWidget);
 
-    await tester.tap(find.text('Stop'));
+    await tester.tap(find.text('Stop & Generate'));
     await tester.pumpAndSettle();
 
+    expect(find.text('Summary'), findsOneWidget);
+    expect(find.text('Decisions'), findsOneWidget);
+    expect(find.text('Action Items'), findsOneWidget);
     expect(find.text('Copy'), findsOneWidget);
     expect(find.text('Export .md'), findsOneWidget);
-    expect(find.text('New Recording'), findsOneWidget);
-    expect(find.textContaining('# Minutes of Meeting'), findsOneWidget);
-    expect(find.textContaining('Unassigned'), findsOneWidget);
-    expect(find.textContaining('TBD'), findsOneWidget);
+    expect(find.text('New'), findsOneWidget);
+    expect(find.text('Unassigned'), findsOneWidget);
+    expect(find.text('TBD'), findsOneWidget);
   });
 
-  testWidgets('Error state recovers cleanly on Retry', (tester) async {
+  testWidgets('Error state recovers cleanly on Retry Step', (tester) async {
     final stt = MockSttProvider(shouldFail: true, delay: Duration.zero);
     final llm = MockLlmProvider(delay: Duration.zero);
 
@@ -50,18 +52,19 @@ void main() {
       ),
     );
 
-    await tester.tap(find.text('Record'));
+    await tester.tap(find.text('Start Recording'));
     await tester.pump();
-    await tester.tap(find.text('Stop'));
+    await tester.tap(find.text('Stop & Generate'));
     await tester.pumpAndSettle();
 
-    expect(find.text('Retry'), findsOneWidget);
+    expect(find.text('Transcription failed'), findsOneWidget);
+    expect(find.text('Retry Step'), findsOneWidget);
     expect(find.textContaining('Mock STT error'), findsOneWidget);
 
     stt.shouldFail = false;
-    await tester.tap(find.text('Retry'));
+    await tester.tap(find.text('Retry Step'));
     await tester.pumpAndSettle();
 
-    expect(find.textContaining('# Minutes of Meeting'), findsOneWidget);
+    expect(find.text('Summary'), findsOneWidget);
   });
 }

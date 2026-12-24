@@ -5,14 +5,28 @@ import 'services/audio_recorder_service.dart';
 import 'services/llm_service.dart';
 import 'services/stt_service.dart';
 
+const String _kSttApiKey = String.fromEnvironment('STT_API_KEY');
+const String _kSttBaseUrl = String.fromEnvironment(
+  'STT_BASE_URL',
+  defaultValue: 'https://api.groq.com/openai/v1/audio/transcriptions',
+);
+const String _kSttModel = String.fromEnvironment(
+  'STT_MODEL',
+  defaultValue: 'whisper-large-v3-turbo',
+);
+const String _kSttLanguage = String.fromEnvironment(
+  'STT_LANGUAGE',
+  // defaultValue: 'ur',
+);
+
 const String _kLlmApiKey = String.fromEnvironment('LLM_API_KEY');
 const String _kLlmBaseUrl = String.fromEnvironment(
   'LLM_BASE_URL',
-  defaultValue: 'https://api.openai.com/v1',
+  defaultValue: 'https://openrouter.ai/api/v1',
 );
 const String _kLlmModel = String.fromEnvironment(
   'LLM_MODEL',
-  defaultValue: 'gpt-4o-mini',
+  defaultValue: 'openrouter/free',
 );
 
 void main() {
@@ -31,8 +45,13 @@ class MeetingCompanionApp extends StatelessWidget {
         useMaterial3: true,
       ),
       home: HomeScreen(
-        audioRecorder: RealAudioRecorderService(),
-        sttProvider: MockSttProvider(),
+        audioRecorder: FixtureAudioRecorderService(),
+        sttProvider: ApiSttProvider(
+          apiKey: _kSttApiKey,
+          baseUrl: _kSttBaseUrl,
+          model: _kSttModel,
+          language: _kSttLanguage.isEmpty ? null : _kSttLanguage,
+        ),
         llmProvider: ApiLlmProvider(
           apiKey: _kLlmApiKey,
           baseUrl: _kLlmBaseUrl,

@@ -63,11 +63,11 @@
    - Single-pass HTTP call with `temperature: 0.0` and strict JSON-only system prompt.
    - Defensive JSON extraction (strip markdown code fences if wrapped in ```` ```json ````).
    - Map HTTP errors (`401`, `429`, timeouts, malformed JSON) to typed app exceptions.
-2. [] **Validate MoM quality:** Run `kUnderCutoffTranscript` and `kOverCutoffTranscript` through the real `LlmProvider` to verify decisions, reversals, `"Unassigned"`, and `"TBD"` traps.
-3. [] **Implement `SttProvider` API adapter:**
+2. [x] **Validate MoM quality:** Run `kUnderCutoffTranscript` and `kOverCutoffTranscript` through the real `LlmProvider` to verify decisions, reversals, `"Unassigned"`, and `"TBD"` traps.
+3. [x] **Implement `SttProvider` API adapter:**
    - Encode/upload the recorded audio file per the chosen provider contract and return the raw transcript string.
    - Map network, rate-limit, and empty-transcript errors cleanly.
-4. [] **Validate STT quality:** Run `test_meeting.wav` through the real `SttProvider` to verify bilingual Urdu+English accuracy.
+4. [x] **Validate STT quality:** Run `test_meeting.wav` through the real `SttProvider` to verify bilingual Urdu+English accuracy.
 5. [] **Swap dependencies** in `main.dart` and add a simple dev config input for API key / endpoint / model overrides.
 
 *Exit Criteria:* Real physical meeting flow works end-to-end on device (Record → Stop → Live Transcribe → Live MoM → Copy / Export `.md`), including graceful retry when offline or rate-limited.

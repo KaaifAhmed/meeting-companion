@@ -21,8 +21,7 @@ class LlmException implements Exception {
       statusCode != null ? 'LlmException ($statusCode): $message' : 'LlmException: $message';
 }
 
-/// Provider-agnostic OpenAI-compatible Chat Completions adapter.
-/// Works with OpenAI, Groq, Gemini OpenAI-compat, OpenRouter, Ollama, etc.
+/// Provider-agnostic Chat Completions adapter configured for OpenRouter.
 class ApiLlmProvider implements LlmProvider {
   final String apiKey;
   final String baseUrl;
@@ -32,11 +31,9 @@ class ApiLlmProvider implements LlmProvider {
 
   ApiLlmProvider({
     required this.apiKey,
-    required this.baseUrl,
+    this.baseUrl = 'https://openrouter.ai/api/v1',
     required this.model,
-    // this.baseUrl = 'https://api.openai.com/v1',
-    // this.model = 'gpt-4o-mini',
-    this.timeout = const Duration(seconds: 120),
+    this.timeout = const Duration(seconds: 560),
     http.Client? client,
   }) : _client = client ?? http.Client();
 

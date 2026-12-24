@@ -11,6 +11,7 @@ void main() {
       final client = MockClient((request) async {
         expect(request.method, 'POST');
         expect(request.url.toString(), 'https://api.example.com/v1/chat/completions');
+        expect(request.headers['authorization'], 'Bearer test-key');
         final body = jsonDecode(request.body) as Map<String, dynamic>;
         expect(body['temperature'], 0.0);
         expect(body['model'], 'test-model');
@@ -45,6 +46,41 @@ void main() {
       expect(result.actionItems.single.task, 'Cleanup logs');
       expect(result.actionItems.single.owner, 'Unassigned');
       expect(result.actionItems.single.due, 'TBD');
+    });
+
+    test('sends OpenRouter requests to the configured Chat Completions endpoint', () async {
+      final client = MockClient((request) async {
+        expect(
+          request.url.toString(),
+          'https://openrouter.ai/api/v1/chat/completions',
+        );
+        expect(request.headers['authorization'], 'Bearer openrouter-key');
+        final body = jsonDecode(request.body) as Map<String, dynamic>;
+        expect(body['model'], 'openrouter/free');
+
+        return http.Response(
+          jsonEncode({
+            'choices': [
+              {
+                'message': {
+                  'content': '{"summary":"Done","decisions":[],"action_items":[]}',
+                },
+              },
+            ],
+          }),
+          200,
+        );
+      });
+
+      final provider = ApiLlmProvider(
+        apiKey: ' openrouter-key ',
+        baseUrl: 'https://openrouter.ai/api/v1/',
+        model: 'openrouter/free',
+        client: client,
+      );
+
+      final result = await provider.generateMom('Discussed the project.');
+      expect(result.summary, 'Done');
     });
 
     test('throws LlmException on missing apiKey', () async {
